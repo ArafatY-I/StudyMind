@@ -36,13 +36,13 @@ class HomeScreen extends ConsumerWidget {
               const Icon(Icons.auto_awesome, color: AppColors.lavender),
               const SizedBox(height: AppSpacing.md),
               Text(
-                'Your professor is getting ready',
+                'Office hours are open',
                 style: theme.textTheme.headlineSmall
                     ?.copyWith(color: Colors.white),
               ),
               const SizedBox(height: AppSpacing.sm),
               const Text(
-                'Add PDFs in the Library now. Chat and voice come next.',
+                'Add a PDF, then ask the professor about it. Voice comes next.',
                 style: TextStyle(color: AppColors.lavender),
               ),
             ],

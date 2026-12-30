@@ -1,6 +1,7 @@
 # StudyMind
 
-Your personal AI professor. **Current state: Phase 2** (authentication, PDF library and reader). PDF files stay on the device.
+Your personal AI professor. **Current state: Phase 3** (library, reader, and questions answered with page references).
+PDF files stay on the device; passages are sent to the AI. Set up the server in [server/README.md](server/README.md).
 
 ## Run it
 

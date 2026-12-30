@@ -18,6 +18,9 @@ class DemoAuthRepository implements AuthRepository {
         listener.onCancel = subscription.cancel;
       });
 
+  @override
+  Future<String?> idToken() async => null;
+
   void _emit(AppUser? user) {
     _user = user;
     _changes.add(user);

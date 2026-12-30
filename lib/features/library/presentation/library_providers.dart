@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/theme_controller.dart';
 import '../../auth/presentation/auth_providers.dart';
+import '../../chat/data/hive_chat_store.dart';
 import '../data/local_metadata_store.dart';
 import '../data/pdfrx_inspector.dart';
 import '../data/platform_file_store_io.dart'
@@ -36,6 +37,7 @@ final libraryServiceProvider = Provider<LibraryService?>((ref) {
     metadata: ref.watch(metadataStoreFactoryProvider)(userId),
     files: files,
     inspector: PdfrxInspector(),
+    onDelete: HiveChatStore(userId).remove,
   );
 });
 

@@ -22,6 +22,9 @@ abstract interface class AuthRepository {
 
   Stream<AppUser?> authState();
 
+  /// Proof of sign-in for our own server. Null without real accounts.
+  Future<String?> idToken();
+
   Future<void> signIn({required String email, required String password});
 
   Future<void> signUp({

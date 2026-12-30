@@ -6,6 +6,7 @@ import '../../core/theme/theme_controller.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../auth/presentation/auth_providers.dart';
+import '../chat/presentation/ai_settings_card.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -73,6 +74,8 @@ class ProfileScreen extends ConsumerWidget {
             ],
           ),
         ),
+        gap,
+        const AiSettingsCard(),
         gap,
         OutlinedButton.icon(
           icon: const Icon(Icons.logout),

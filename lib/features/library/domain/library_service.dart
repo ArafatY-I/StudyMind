@@ -8,6 +8,7 @@ class LibraryService {
     required this.metadata,
     required this.files,
     required this.inspector,
+    this.onDelete,
   });
 
   static const maxBytes = 100 * 1024 * 1024;
@@ -15,6 +16,9 @@ class LibraryService {
   final MetadataStore metadata;
   final DocumentFileStore files;
   final PdfInspector inspector;
+
+  /// Lets other features discard what they kept about a document.
+  final Future<void> Function(String id)? onDelete;
 
   Future<StudyDocument> add(PickedPdf pdf, {String subject = ''}) async {
     if (pdf.size > maxBytes) {
@@ -69,6 +73,7 @@ class LibraryService {
   Future<void> delete(String id) async {
     await metadata.delete(id);
     await files.remove(id);
+    await onDelete?.call(id);
   }
 
   Future<bool> _looksLikePdf(PickedPdf pdf) async {

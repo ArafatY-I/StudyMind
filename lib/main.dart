@@ -1,7 +1,10 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:pdfrx/pdfrx.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -19,6 +22,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
     await pdfrxFlutterInitialize(); // Thumbnails use the engine directly.
+    if (!kIsWeb) Hive.init((await getApplicationSupportDirectory()).path);
     final prefs = await SharedPreferences.getInstance();
     if (FirebaseConfig.isConfigured) {
       await Firebase.initializeApp(options: FirebaseConfig.options);

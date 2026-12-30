@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/auth_providers.dart';
 import '../../features/auth/presentation/auth_screen.dart';
+import '../../features/chat/presentation/lesson_screen.dart';
 import '../../features/flashcards/flashcards_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/library/library_screen.dart';
@@ -48,6 +49,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             DocumentScreen(id: state.pathParameters['id']!),
         routes: [
+          GoRoute(
+            path: 'ask',
+            builder: (_, state) =>
+                LessonScreen(id: state.pathParameters['id']!),
+          ),
           GoRoute(
             path: 'read',
             builder: (_, state) => ReaderScreen(

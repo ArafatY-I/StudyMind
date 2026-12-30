@@ -13,19 +13,18 @@ chooses the implementations.
 `/document/:id/read?page=N` opens a given page, ready for citations. Android keeps PDFs
 as files; the web build keeps them in IndexedDB through `hive_ce`.
 
-## Planned pipeline (Phase 3 onwards, not built yet)
+## Questions about a document (built)
 
-1. PDF stays on the device behind a `DocumentFileStore` interface.
-2. Text is extracted page by page off the UI thread, then chunked with page numbers kept.
-3. A Cloudflare Worker verifies the Firebase ID token and calls Gemini for embeddings and
-   answers. The provider key is a Worker secret. Changing provider means changing the Worker.
-4. Embeddings are stored on the device; search is cosine similarity over one document.
-5. The model receives numbered chunks and cites chunk IDs. The app maps IDs to pages and
-   drops unknown IDs. Quotes are shown only if they appear verbatim in the cited chunk.
-6. Answers separate "from your document" and "additional explanation".
+1. Text is extracted page by page and split into passages that never cross a page.
+2. Passages are embedded through the Worker in `server/`; the index stays on the device.
+3. "pages 20-35" and "chapter 3" (from the PDF outline) select pages directly; other
+   questions use cosine similarity. A single-page visual question also sends its image.
+4. The app keeps only page references to passages it really sent, and shows a quote only if
+   it appears word for word in one. A reference shows what the model used, not proof that
+   the sentence is right.
 
-Scanned, image-only pages have no text to extract. Diagram questions will need the page
-image sent to the model.
+Limits: scanned pages have no text (only single-page image questions work), extraction runs
+once per document and can be slow for large books, and the free tier has rate limits.
 
 ## Cost and keys
 

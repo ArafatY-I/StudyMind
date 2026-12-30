@@ -23,6 +23,9 @@ class FirebaseAuthRepository implements AuthRepository {
       );
 
   @override
+  Future<String?> idToken() async => _auth.currentUser?.getIdToken();
+
+  @override
   Future<void> signIn({required String email, required String password}) =>
       _guard(() => _auth.signInWithEmailAndPassword(
             email: email,

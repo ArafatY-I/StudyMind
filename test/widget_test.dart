@@ -9,7 +9,7 @@ import 'package:studymind/features/auth/presentation/auth_providers.dart';
 
 void main() {
   testWidgets('sign in, switch tabs, set dark mode, sign out', (tester) async {
-    tester.view.physicalSize = const Size(420, 1000);
+    tester.view.physicalSize = const Size(420, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 

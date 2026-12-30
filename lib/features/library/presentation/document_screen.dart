@@ -57,10 +57,16 @@ class DocumentScreen extends ConsumerWidget {
                   onPressed: () => context.push('/document/$id/read'),
                 ),
                 const SizedBox(height: AppSpacing.lg),
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.auto_awesome),
+                  label: const Text('Ask the professor'),
+                  onPressed: () => context.push('/document/$id/ask'),
+                ),
+                const SizedBox(height: AppSpacing.lg),
                 const AppCard(
                   child: Text(
-                    'Chat with page references, notes and quizzes for this '
-                    'document are not built yet.',
+                    'Voice, notes and quizzes for this document are not built '
+                    'yet.',
                   ),
                 ),
               ],

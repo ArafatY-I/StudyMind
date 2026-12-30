@@ -17,6 +17,9 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - name: Test the AI server
+        run: node --test
+        working-directory: server
       # Generates the android/ folder; existing files are left alone.
       - run: flutter create --org app.studymind --platforms=android,web .
       - run: flutter pub get
