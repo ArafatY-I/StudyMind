@@ -1,1 +1,43 @@
-# studymind
+# StudyMind
+
+Your personal AI professor. **Current state: Phase 2** (authentication, PDF library and reader). PDF files stay on the device.
+
+## Run it
+
+Needs Flutter 3.44 or newer.
+
+```bash
+flutter create --org app.studymind --platforms=android .
+flutter pub get
+flutter run                  # demo mode, no cloud account
+```
+
+## Without installing Flutter
+
+Push this folder to a GitHub repository. The `CI` workflow analyzes, tests and builds
+an APK; download it from the run's **Artifacts** section and install it on your phone.
+(The hidden `.github` folder must be included.)
+
+## Connect Firebase (free Spark plan)
+
+1. Reuse an existing Firebase project if you have a suitable one. Otherwise create one.
+2. Do **not** upgrade to Blaze or link billing.
+3. Authentication → Sign-in method → enable **Email/Password**.
+4. Firestore Database → create it, then paste `firestore.rules` into the Rules tab and publish.
+   If the project already holds another app's data, merge the rules instead of replacing them.
+5. Project settings → add an **Android app** with package name `app.studymind.studymind`.
+6. Copy `firebase.example.json` to `firebase.local.json` and fill it in:
+
+| Key | Where to find it (Project settings) |
+|---|---|
+| FIREBASE_API_KEY | Web API key, or `current_key` in google-services.json |
+| FIREBASE_APP_ID | The Android app's "App ID" |
+| FIREBASE_MESSAGING_SENDER_ID | Cloud Messaging sender ID / project number |
+| FIREBASE_PROJECT_ID | Project ID |
+| FIREBASE_AUTH_DOMAIN | Leave empty for Android |
+
+7. `flutter run --dart-define-from-file=firebase.local.json`
+
+For CI builds, save the file's contents as a repository secret named `FIREBASE_CONFIG_JSON`.
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and costs.
