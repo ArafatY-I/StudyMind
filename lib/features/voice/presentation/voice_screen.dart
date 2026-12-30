@@ -31,7 +31,7 @@ class VoiceScreen extends ConsumerStatefulWidget {
 
 class _VoiceScreenState extends ConsumerState<VoiceScreen> {
   _Phase _phase = _Phase.idle;
-  String _locale = 'en-US';
+  static const _locale = 'en-US';
   String _heard = '';
   String? _message;
   List<Exchange> _lessons = [];
@@ -212,17 +212,6 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
           backgroundColor: AppColors.midnight,
           foregroundColor: Colors.white,
           actions: [
-            TextButton(
-              onPressed: () async {
-                await _stop();
-                if (mounted) {
-                  setState(
-                    () => _locale = _locale == 'en-US' ? 'bn-BD' : 'en-US',
-                  );
-                }
-              },
-              child: Text(_locale == 'en-US' ? 'English' : 'বাংলা'),
-            ),
             IconButton(
               tooltip: 'Switch to text',
               icon: const Icon(Icons.keyboard_rounded),

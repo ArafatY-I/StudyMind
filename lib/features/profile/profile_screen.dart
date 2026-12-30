@@ -91,6 +91,14 @@ class ProfileScreen extends ConsumerWidget {
             }
           },
         ),
+        const SizedBox(height: AppSpacing.lg),
+        Text(
+          'Developed by Yasin Arafat',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+        ),
       ],
     );
   }
