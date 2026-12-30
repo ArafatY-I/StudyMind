@@ -3,7 +3,9 @@
 // independent of the AI vendor. No dependencies, so it can be pasted into
 // the Cloudflare dashboard.
 //
-// Secrets:   GEMINI_API_KEY (required), ACCESS_CODE and/or FIREBASE_PROJECT_ID
+// AI:        a Workers AI binding named AI (free, no key), or else the
+//            GEMINI_API_KEY secret
+// Secrets:   ACCESS_CODE and/or FIREBASE_PROJECT_ID
 // Optional:  CHAT_MODEL, EMBED_MODEL
 
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -90,7 +92,7 @@ async function validFirebaseToken(token, projectId) {
 }
 
 async function authorize(request, env) {
-  if (!env.GEMINI_API_KEY || !(env.ACCESS_CODE || env.FIREBASE_PROJECT_ID)) {
+  if (!(env.AI || env.GEMINI_API_KEY) || !(env.ACCESS_CODE || env.FIREBASE_PROJECT_ID)) {
     throw new HttpError(500, 'The AI server is not fully configured.');
   }
   const token = (request.headers.get('Authorization') || '').replace(
@@ -118,7 +120,20 @@ function need(condition, message) {
 const isText = (value, max) =>
   typeof value === 'string' && value.length > 0 && value.length <= max;
 
-// ---- Provider (Gemini). Replace this section to change vendor. -------------
+// ---- Providers. Replace this section to change vendor. ---------------------
+
+async function workersAi(env, model, input) {
+  try {
+    return await env.AI.run(model, input);
+  } catch (error) {
+    const reason = String(error?.message || error).slice(0, 300);
+    console.log(reason);
+    if (/\b429\b|\b4006\b|neurons|rate limit/i.test(reason)) {
+      throw new HttpError(429, 'The free AI limit was reached. Try again later.');
+    }
+    throw new HttpError(502, `The AI provider failed: ${reason}`);
+  }
+}
 
 async function gemini(env, model, method, body) {
   const response = await fetch(`${GEMINI}/${model}:${method}`, {
@@ -152,6 +167,11 @@ async function gemini(env, model, method, body) {
 async function embed(env, { texts, kind }) {
   need(Array.isArray(texts) && texts.length > 0 && texts.length <= 20, 'Send 1 to 20 texts.');
   need(texts.every((t) => isText(t, 4000)), 'Each text must be 1 to 4000 characters.');
+  if (env.AI) {
+    const model = env.EMBED_MODEL || '@cf/baai/bge-m3';
+    const { data } = await workersAi(env, model, { text: texts });
+    return { model, vectors: data };
+  }
   const model = env.EMBED_MODEL || 'gemini-embedding-001';
   const taskType = kind === 'query' ? 'RETRIEVAL_QUERY' : 'RETRIEVAL_DOCUMENT';
   const data = await gemini(env, model, 'batchEmbedContents', {
@@ -224,9 +244,12 @@ async function chat(env, { question, level, history = [], sources = [], image })
   }
   parts.push({ text: `QUESTION: ${question}` });
 
+  const system = `${INSTRUCTIONS}\n${LEVELS[level] || LEVELS.intermediate}`;
+  if (env.AI) return segmentsFrom(await askWorkersAi(env, system, history, parts));
+
   const data = await gemini(env, env.CHAT_MODEL || 'gemini-3.8-flash', 'generateContent', {
     systemInstruction: {
-      parts: [{ text: `${INSTRUCTIONS}\n${LEVELS[level] || LEVELS.intermediate}` }],
+      parts: [{ text: system }],
     },
     contents: [
       ...history.map((h) => ({
@@ -245,8 +268,60 @@ async function chat(env, { question, level, history = [], sources = [], image })
     .filter((p) => !p.thought)
     .map((p) => p.text || '')
     .join('');
+  return segmentsFrom(text);
+}
+
+async function askWorkersAi(env, system, history, parts) {
+  const model = env.CHAT_MODEL || '@cf/google/gemma-4-26b-a4b-it';
+  const input = {
+    messages: [
+      {
+        role: 'system',
+        content: `${system}\nReply with only a JSON object matching this schema:\n${JSON.stringify(SCHEMA)}`,
+      },
+      ...history.map((h) => ({
+        role: h.role === 'professor' ? 'assistant' : 'user',
+        content: h.text,
+      })),
+      {
+        role: 'user',
+        content: parts.map((p) =>
+          p.text !== undefined
+            ? { type: 'text', text: p.text }
+            : {
+                type: 'image_url',
+                image_url: { url: `data:${p.inlineData.mimeType};base64,${p.inlineData.data}` },
+              },
+        ),
+      },
+    ],
+    max_completion_tokens: 4000,
+    chat_template_kwargs: { enable_thinking: false },
+  };
+  let result;
   try {
-    const { segments } = JSON.parse(text);
+    result = await workersAi(env, model, {
+      ...input,
+      response_format: {
+        type: 'json_schema',
+        json_schema: { name: 'lesson', schema: SCHEMA },
+      },
+    });
+  } catch (error) {
+    if (error.status === 429) throw error;
+    // Some inputs reject a forced format; the prompt still asks for JSON.
+    result = await workersAi(env, model, input);
+  }
+  return result.choices?.[0]?.message?.content ?? result.response;
+}
+
+/** Reads {"segments": [...]} from a model reply, with or without code fences. */
+function segmentsFrom(reply) {
+  try {
+    const { segments } =
+      typeof reply === 'string'
+        ? JSON.parse(reply.slice(reply.indexOf('{'), reply.lastIndexOf('}') + 1))
+        : reply;
     if (!Array.isArray(segments) || !segments.length) throw new Error();
     return { segments };
   } catch {

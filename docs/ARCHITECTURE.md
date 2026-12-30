@@ -31,7 +31,8 @@ once per document and can be slow for large books, and the free tier has rate li
 | Service | Cost for development | Key or setup | Limit to watch |
 |---|---|---|---|
 | Firebase Auth, Firestore | Free on Spark | Project config (not secret) | Daily read/write quotas |
-| Gemini API | Free tier | AI Studio key, from a project with no billing | Rate limits; inputs may be used by Google |
+| Cloudflare Workers AI (default) | Free daily allowance | `AI` binding on the Worker | Daily limit |
+| Gemini API (alternative) | Free tier, not offered to every project | AI Studio key | Rate limits; inputs may be used by Google |
 | Cloudflare Workers | Free plan | Cloudflare account | 100,000 requests/day, 10 ms CPU each |
 | Speech-to-text, text-to-speech | Free (device) | Microphone permission | Voice quality varies by phone |
 | Cloud Storage | Needs Blaze | Billing account | Not used yet |

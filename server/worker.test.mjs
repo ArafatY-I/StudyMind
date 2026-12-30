@@ -120,3 +120,42 @@ test('passes on the provider reason without the key', async () => {
     globalThis.fetch = real;
   }
 });
+
+test('uses Workers AI when the binding exists, with no key', async () => {
+  const calls = [];
+  const AI = {
+    run: async (model, input) => {
+      calls.push({ model, input });
+      if (input.text) return { data: input.text.map(() => [1, 0]) };
+      if (input.response_format) throw new Error('format not supported');
+      const content = '```json\n{"segments":[{"kind":"beyond","text":"Hi","cites":[]}]}\n```';
+      return { choices: [{ message: { content } }] };
+    },
+  };
+  const environment = { AI, ACCESS_CODE: 'open-sesame' };
+
+  const embedded = await call('/v1/embed', { environment, body: { texts: ['a', 'b'] } });
+  assert.deepEqual((await embedded.json()).vectors, [[1, 0], [1, 0]]);
+
+  const chatted = await call('/v1/chat', {
+    environment,
+    body: { question: 'Hi?', image: { page: 1, data: 'AAAA' } },
+  });
+  assert.equal(chatted.status, 200);
+  assert.equal((await chatted.json()).segments[0].text, 'Hi');
+  const sent = calls.at(-1).input.messages.at(-1).content;
+  assert.ok(sent.some((p) => p.image_url?.url === 'data:image/png;base64,AAAA'));
+});
+
+test('reports the Workers AI daily limit as 429', async () => {
+  const AI = {
+    run: async () => {
+      throw new Error('4006: you have used up your daily free allocation of neurons');
+    },
+  };
+  const response = await call('/v1/embed', {
+    environment: { AI, ACCESS_CODE: 'open-sesame' },
+    body: { texts: ['a'] },
+  });
+  assert.equal(response.status, 429);
+});
