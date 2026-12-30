@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Each user can reach only their own tree. Anything not matched is denied.
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['displayName', 'email', 'createdAt', 'updatedAt'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 80;
+      allow delete: if isOwner(uid);
+    }
+
+    match /users/{uid}/documents/{documentId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['title', 'subject', 'pageCount',
+             'sizeBytes', 'createdAt', 'lastPage', 'lastOpenedAt'])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 200
+        && request.resource.data.subject is string
+        && request.resource.data.subject.size() <= 60
+        && request.resource.data.pageCount is int;
+    }
+    // Later phases add explicit rules for notes, quizzes and flashcards.
+  }
+}

@@ -1,0 +1,48 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pdfrx/pdfrx.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'app.dart';
+import 'core/config/firebase_config.dart';
+import 'core/theme/theme_controller.dart';
+import 'features/auth/data/demo_auth_repository.dart';
+import 'features/auth/data/firebase_auth_repository.dart';
+import 'features/auth/data/firestore_profile_repository.dart';
+import 'features/auth/presentation/auth_providers.dart';
+import 'features/library/data/firestore_metadata_store.dart';
+import 'features/library/presentation/library_providers.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await pdfrxFlutterInitialize(); // Thumbnails use the engine directly.
+    final prefs = await SharedPreferences.getInstance();
+    if (FirebaseConfig.isConfigured) {
+      await Firebase.initializeApp(options: FirebaseConfig.options);
+    }
+    runApp(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          if (FirebaseConfig.isConfigured) ...[
+            authRepositoryProvider.overrideWithValue(
+              FirebaseAuthRepository(FirebaseAuth.instance),
+            ),
+            profileRepositoryProvider.overrideWithValue(
+              FirestoreProfileRepository(),
+            ),
+            metadataStoreFactoryProvider
+                .overrideWithValue(FirestoreMetadataStore.new),
+          ] else
+            authRepositoryProvider.overrideWithValue(DemoAuthRepository()),
+        ],
+        child: const StudyMindApp(),
+      ),
+    );
+  } catch (error) {
+    runApp(StartupErrorApp(message: '$error'));
+  }
+}

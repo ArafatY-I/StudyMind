@@ -1,0 +1,11 @@
+.dart_tool/
+build/
+.flutter-plugins*
+*.iml
+.idea/
+# Local configuration
+firebase.local.json
+.env
+android/local.properties
+android/key.properties
+*.jks
