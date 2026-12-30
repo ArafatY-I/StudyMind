@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_tokens.dart';
 import '../../core/widgets/app_card.dart';
-import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../auth/presentation/auth_providers.dart';
 import '../library/presentation/document_tile.dart';
 import '../library/presentation/library_providers.dart';
+import '../study/presentation/dashboard.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -42,7 +42,7 @@ class HomeScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               const Text(
-                'Add a PDF, then ask the professor about it. Voice comes next.',
+                'Add a PDF, then ask, talk, take notes or test yourself.',
                 style: TextStyle(color: AppColors.lavender),
               ),
             ],
@@ -58,12 +58,7 @@ class HomeScreen extends ConsumerWidget {
           ],
           const SizedBox(height: AppSpacing.sm),
         ],
-        const EmptyState(
-          icon: Icons.insights_rounded,
-          title: 'No study activity yet',
-          message: 'Study time, quiz scores and weekly progress will appear '
-              'here once there is something real to measure.',
-        ),
+        const Dashboard(),
       ],
     );
   }

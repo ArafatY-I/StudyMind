@@ -4,11 +4,12 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
+import '../../study/domain/study_service.dart';
 import '../domain/models.dart';
 import '../domain/ports.dart';
 
 /// Talks to the StudyMind AI server (see `server/`). No provider key here.
-class HttpAiProvider implements AiProvider {
+class HttpAiProvider implements AiProvider, StudyGenerator {
   HttpAiProvider({
     required this.baseUrl,
     required this.token,
@@ -107,5 +108,25 @@ class HttpAiProvider implements AiProvider {
       throw const ChatFailure('The AI server sent an unexpected reply.');
     }
     return segments;
+  }
+
+  @override
+  Future<List<dynamic>> generate({
+    required String kind,
+    required List<Chunk> sources,
+    int count = 8,
+    String difficulty = 'medium',
+  }) async {
+    final data = await _send('/v1/generate', {
+      'kind': kind,
+      'count': count,
+      'difficulty': difficulty,
+      'sources': [for (final c in sources) c.toMap()],
+    });
+    final items = data['items'];
+    if (items is! List) {
+      throw const ChatFailure('The AI server sent an unexpected reply.');
+    }
+    return items;
   }
 }

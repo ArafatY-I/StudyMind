@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_tokens.dart';
-import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/gradient_button.dart';
 import 'document_tile.dart';
 import 'library_providers.dart';
@@ -57,18 +56,20 @@ class DocumentScreen extends ConsumerWidget {
                   onPressed: () => context.push('/document/$id/read'),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.auto_awesome),
-                  label: const Text('Ask the professor'),
-                  onPressed: () => context.push('/document/$id/ask'),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                const AppCard(
-                  child: Text(
-                    'Voice, notes and quizzes for this document are not built '
-                    'yet.',
+                for (final (icon, label, path) in const [
+                  (Icons.auto_awesome, 'Ask the professor', 'ask'),
+                  (Icons.mic_rounded, 'Talk to the professor', 'voice'),
+                  (Icons.notes_rounded, 'Notes', 'notes'),
+                  (Icons.quiz_rounded, 'Quiz', 'quiz'),
+                  (Icons.style_rounded, 'Flashcards', 'cards'),
+                ]) ...[
+                  OutlinedButton.icon(
+                    icon: Icon(icon),
+                    label: Text(label),
+                    onPressed: () => context.push('/document/$id/$path'),
                   ),
-                ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
               ],
             ),
     );

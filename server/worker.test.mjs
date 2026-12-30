@@ -159,3 +159,29 @@ test('reports the Workers AI daily limit as 429', async () => {
   });
   assert.equal(response.status, 429);
 });
+
+test('open access needs no code, and only when switched on', async () => {
+  const AI = { run: async () => ({ data: [[1]] }) };
+  const open = { AI, OPEN_ACCESS: 'true' };
+  assert.equal((await call('/v1/health', { token: '', environment: open })).status, 200);
+  const closed = { AI, OPEN_ACCESS: 'false', ACCESS_CODE: 'x' };
+  assert.equal((await call('/v1/health', { token: '', environment: closed })).status, 401);
+});
+
+test('generates study material and rejects bad requests', async () => {
+  const AI = {
+    run: async () => ({ choices: [{ message: { content: '{"items":[{"front":"Q","back":"A","cites":["p1c0"]}]}' } }] }),
+  };
+  const environment = { AI, ACCESS_CODE: 'open-sesame' };
+  const sources = [{ id: 'p1c0', page: 1, text: 'A.' }];
+  const ok = await call('/v1/generate', { environment, body: { kind: 'flashcards', sources } });
+  assert.equal((await ok.json()).items[0].front, 'Q');
+  for (const body of [
+    { kind: 'nope', sources },
+    { kind: '__proto__', sources },
+    { kind: 'quiz', sources: [] },
+    { kind: 'quiz', sources, count: 99 },
+  ]) {
+    assert.equal((await call('/v1/generate', { environment, body })).status, 400);
+  }
+});

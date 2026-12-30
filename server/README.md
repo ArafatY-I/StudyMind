@@ -16,6 +16,12 @@ A single-file Cloudflare Worker (free plan). Tests: `node --test` in this folder
 
 Never commit the access code or put it in the app's build.
 
+## Open to everyone
+
+Add a variable `OPEN_ACCESS` with the value `true` to accept requests without a code.
+Anyone with the address can then use your AI allowance. Delete the variable to close
+it again. Do not do this on a paid Cloudflare plan: there would be no spending limit.
+
 ## Later, with Firebase
 
 Add `FIREBASE_PROJECT_ID`. Signed-in users are then accepted without an access code.

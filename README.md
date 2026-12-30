@@ -1,7 +1,12 @@
 # StudyMind
 
-Your personal AI professor. **Current state: Phase 3** (library, reader, and questions answered with page references).
-PDF files stay on the device; passages are sent to the AI. Set up the server in [server/README.md](server/README.md).
+Your personal AI professor: a PDF library, questions answered with page references,
+voice conversation, notes, quizzes, flashcards and a study dashboard.
+
+PDF files and study data stay on the device; passages of the PDF are sent to the AI.
+The app points at a shared AI server by default; see [server/README.md](server/README.md)
+to run your own. Voice uses the browser's or phone's speech engine (on the web, use
+Chrome or Edge).
 
 ## Run it
 

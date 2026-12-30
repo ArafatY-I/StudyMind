@@ -16,13 +16,21 @@ final aiSettingsProvider =
     NotifierProvider<AiSettingsController, AiSettings>(AiSettingsController.new);
 
 class AiSettingsController extends Notifier<AiSettings> {
-  static const _defaultUrl = String.fromEnvironment('AI_SERVER_URL');
+  // The shared StudyMind server, so nobody has to type anything. It holds no
+  // key; override with --dart-define=AI_SERVER_URL=... for your own.
+  static const _defaultUrl = String.fromEnvironment(
+    'AI_SERVER_URL',
+    defaultValue: 'https://studymind-ai.yasin-arafat-dev-tech.workers.dev',
+  );
 
   @override
   AiSettings build() {
     final prefs = ref.watch(sharedPreferencesProvider);
     return (
-      url: prefs.getString('ai_url') ?? _defaultUrl,
+      url: switch (prefs.getString('ai_url')) {
+        final saved? when saved.isNotEmpty => saved,
+        _ => _defaultUrl,
+      },
       code: prefs.getString('ai_code') ?? '',
     );
   }

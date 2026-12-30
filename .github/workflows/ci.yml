@@ -22,6 +22,7 @@ jobs:
         working-directory: server
       # Generates the android/ folder; existing files are left alone.
       - run: flutter create --org app.studymind --platforms=android,web .
+      - run: python3 tool/android_permissions.py
       - run: flutter pub get
       # Flutter recently deprecated its built-in Material library (info notices).
       # Warnings and errors still fail the build.

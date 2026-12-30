@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../study/presentation/study_timer.dart';
 import '../domain/library_ports.dart';
 import '../domain/library_service.dart';
 import '../domain/study_document.dart';
@@ -75,7 +76,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       );
     }
 
-    return Scaffold(
+    return StudyTimer(
+      documentId: widget.id,
+      child: Scaffold(
       appBar: AppBar(
         title: Text(document.title, overflow: TextOverflow.ellipsis),
         actions: [
@@ -124,6 +127,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           };
         },
       ),
+    ),
     );
   }
 }

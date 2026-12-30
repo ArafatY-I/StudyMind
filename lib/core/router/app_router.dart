@@ -13,6 +13,10 @@ import '../../features/library/presentation/reader_screen.dart';
 import '../../features/professor/professor_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/shell/app_shell.dart';
+import '../../features/study/presentation/cards_screen.dart';
+import '../../features/study/presentation/notes_screen.dart';
+import '../../features/study/presentation/quiz_screen.dart';
+import '../../features/voice/presentation/voice_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier(0);
@@ -53,6 +57,25 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: 'ask',
             builder: (_, state) =>
                 LessonScreen(id: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: 'voice',
+            builder: (_, state) =>
+                VoiceScreen(id: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: 'notes',
+            builder: (_, state) =>
+                NotesScreen(id: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: 'quiz',
+            builder: (_, state) => QuizScreen(id: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: 'cards',
+            builder: (_, state) =>
+                CardsScreen(id: state.pathParameters['id']!),
           ),
           GoRoute(
             path: 'read',

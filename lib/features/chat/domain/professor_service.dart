@@ -36,23 +36,34 @@ class ProfessorService {
     return source;
   }
 
+  /// The document's passages, without the slower search preparation.
+  Future<List<Chunk>> passages(String documentId) async =>
+      (await _extract(documentId, null)).chunks;
+
+  Future<DocumentIndex> _extract(
+    String documentId,
+    void Function(String status)? onStatus,
+  ) async {
+    final saved = await store.loadIndex(documentId);
+    if (saved != null) return saved;
+    onStatus?.call('Reading the pages…');
+    final content = await pdf.read(await _source(documentId));
+    final index = DocumentIndex(
+      chunks: chunkPages(content.pages),
+      vectors: [],
+      chapters: content.chapters,
+    );
+    await store.saveIndex(documentId, index);
+    return index;
+  }
+
   /// Extracts and embeds the document once. Progress is saved after every
   /// batch, so an interrupted run continues where it stopped.
   Future<DocumentIndex> prepare(
     String documentId, {
     void Function(String status)? onStatus,
   }) async {
-    var index = await store.loadIndex(documentId);
-    if (index == null) {
-      onStatus?.call('Reading the pages…');
-      final content = await pdf.read(await _source(documentId));
-      index = DocumentIndex(
-        chunks: chunkPages(content.pages),
-        vectors: [],
-        chapters: content.chapters,
-      );
-      await store.saveIndex(documentId, index);
-    }
+    final index = await _extract(documentId, onStatus);
     var unsaved = 0;
     while (!index.complete) {
       final done = index.vectors.length;

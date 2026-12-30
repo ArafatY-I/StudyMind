@@ -41,7 +41,9 @@ class _AiSettingsCardState extends ConsumerState<AiSettingsCard> {
       _status = null;
     });
     await ref.read(aiSettingsProvider.notifier).save(url, _code.text);
-    var status = 'Removed.';
+    final saved = ref.read(aiSettingsProvider).url;
+    if (url.isEmpty) _url.text = saved;
+    var status = 'Back to the shared server.';
     if (url.isNotEmpty) {
       try {
         await buildAiProvider(
@@ -69,6 +71,10 @@ class _AiSettingsCardState extends ConsumerState<AiSettingsCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text('AI server'),
+          const Text(
+            'Already set up. Change it only to use your own server; clear the '
+            'address to go back.',
+          ),
           gap,
           TextField(
             controller: _url,

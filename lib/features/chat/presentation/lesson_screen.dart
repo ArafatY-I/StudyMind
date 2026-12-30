@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_tokens.dart';
 import '../../library/presentation/library_providers.dart';
+import '../../study/presentation/study_timer.dart';
 import '../domain/models.dart';
 import 'chat_providers.dart';
 import 'lesson_view.dart';
@@ -129,10 +130,18 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       );
     }
 
-    return Scaffold(
+    return StudyTimer(
+      documentId: widget.id,
+      child: Scaffold(
       appBar: AppBar(
         title: Text(document.title, overflow: TextOverflow.ellipsis),
         actions: [
+          IconButton(
+            tooltip: 'Talk instead',
+            icon: const Icon(Icons.mic_rounded),
+            onPressed: () =>
+                context.pushReplacement('/document/${widget.id}/voice'),
+          ),
           PopupMenuButton<Level>(
             tooltip: 'Explanation level',
             icon: const Icon(Icons.school_outlined),
@@ -256,6 +265,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
           ),
         ],
       ),
+    ),
     );
   }
 }
