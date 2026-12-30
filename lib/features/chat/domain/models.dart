@@ -27,6 +27,9 @@ class Chapter {
 
 enum Level { beginner, intermediate, advanced }
 
+/// One arrow of a diagram.
+typedef DiagramEdge = ({String from, String to, String label});
+
 /// One paragraph of an answer.
 class Segment {
   const Segment({
@@ -35,6 +38,7 @@ class Segment {
     this.pages = const [],
     this.quote,
     this.quotePage,
+    this.diagram = const [],
   });
 
   final bool fromDocument;
@@ -42,6 +46,7 @@ class Segment {
   final List<int> pages;
   final String? quote;
   final int? quotePage;
+  final List<DiagramEdge> diagram;
 
   Map<String, Object?> toMap() => {
         'fromDocument': fromDocument,
@@ -49,6 +54,9 @@ class Segment {
         'pages': pages,
         'quote': quote,
         'quotePage': quotePage,
+        'diagram': [
+          for (final e in diagram) [e.from, e.to, e.label],
+        ],
       };
 
   factory Segment.fromMap(Map<dynamic, dynamic> map) => Segment(
@@ -57,6 +65,14 @@ class Segment {
         pages: [for (final p in map['pages'] as List<dynamic>) p as int],
         quote: map['quote'] as String?,
         quotePage: map['quotePage'] as int?,
+        diagram: [
+          for (final e in map['diagram'] as List<dynamic>? ?? const [])
+            (
+              from: (e as List<dynamic>)[0] as String,
+              to: e[1] as String,
+              label: e[2] as String,
+            ),
+        ],
       );
 }
 

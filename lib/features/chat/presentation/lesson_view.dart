@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_tokens.dart';
 import '../domain/models.dart';
+import 'diagram_view.dart';
 
 /// One exchange laid out as a page of lecture notes, not as chat bubbles:
 /// the question is the heading, and page references sit in a margin.
@@ -55,6 +56,11 @@ class LessonView extends StatelessWidget {
                 fontStyle: s.fromDocument ? null : FontStyle.italic,
               ),
             ),
+            if (s.diagram.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                child: DiagramView(edges: s.diagram),
+              ),
             if (s.quote != null)
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.sm),

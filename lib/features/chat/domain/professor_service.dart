@@ -19,6 +19,9 @@ class ProfessorService {
   static const batchSize = 20;
   static const maxSources = 14;
 
+  /// The most requests one long summary may use.
+  static const maxParts = 8;
+
   final AiProvider ai;
   final PdfReading pdf;
   final ChatStore store;
@@ -109,23 +112,28 @@ class ProfessorService {
     );
     if (range == null &&
         currentPage != null &&
-        RegExp(r'\bthis page\b', caseSensitive: false).hasMatch(question)) {
+        pointsAtCurrentPage(question)) {
       range = (first: currentPage, last: currentPage);
     }
 
     onStatus?.call('Finding the right pages…');
-    String? note;
     List<Chunk> sources = [];
     if (range != null) {
       final inRange = [
         for (final c in index.chunks)
           if (c.page >= range.first && c.page <= range.last) c,
       ];
-      sources = spread(inRange, maxSources);
-      if (sources.length < inRange.length) {
-        note = 'This range is long, so the professor read ${sources.length} of '
-            'its ${inRange.length} passages. Ask about fewer pages for detail.';
+      if (inRange.length > maxSources) {
+        return _summarizeInParts(question, level, inRange, onStatus);
       }
+      sources = inRange;
+    } else if (asksForWholeSummary(question)) {
+      if (index.chunks.length > maxSources) {
+        return _summarizeInParts(question, level, index.chunks, onStatus);
+      }
+      sources = index.chunks;
+    } else if (asksForWholeDiagram(question)) {
+      sources = spread(index.chunks, maxSources);
     } else if (index.chunks.isNotEmpty) {
       final query = await ai.embed([question], query: true);
       sources = mostSimilar(index.chunks, index.vectors, query.single);
@@ -163,6 +171,54 @@ class ProfessorService {
       image: image,
     );
     final answer = checkAnswer(raw, sources, imagePage: image?.page);
+    if (answer.isEmpty) {
+      throw const ChatFailure('The answer came back empty. Please try again.');
+    }
+    return Exchange(question: question, answer: answer);
+  }
+
+  /// A long stretch does not fit in one request, so it is read part by part
+  /// and the lessons are joined in reading order.
+  Future<Exchange> _summarizeInParts(
+    String question,
+    Level level,
+    List<Chunk> chunks,
+    void Function(String status)? onStatus,
+  ) async {
+    const room = maxSources * maxParts;
+    final read = spread(chunks, room);
+    final parts = (read.length / maxSources).ceil();
+    final answer = <Segment>[];
+    String? note = read.length < chunks.length
+        ? 'This is very long, so the professor read ${read.length} of its '
+            '${chunks.length} passages. Ask about fewer pages for detail.'
+        : null;
+    for (var i = 0; i < parts; i++) {
+      final sources = read.sublist(
+        i * read.length ~/ parts,
+        (i + 1) * read.length ~/ parts,
+      );
+      onStatus?.call('Reading part ${i + 1} of $parts…');
+      try {
+        final raw = await _patiently(
+          () => ai.answer(
+            question: '$question\n\n(These passages are part ${i + 1} of '
+                '$parts. Cover every topic in them, one paragraph each, '
+                'starting with the topic name.)',
+            level: level,
+            history: const [],
+            sources: sources,
+          ),
+          onStatus,
+        );
+        answer.addAll(checkAnswer(raw, sources));
+      } on ChatFailure catch (e) {
+        if (answer.isEmpty) rethrow;
+        note = 'Stopped after page ${read[i * read.length ~/ parts - 1].page}: '
+            '${e.message}';
+        break;
+      }
+    }
     if (answer.isEmpty) {
       throw const ChatFailure('The answer came back empty. Please try again.');
     }

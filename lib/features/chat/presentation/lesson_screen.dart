@@ -186,7 +186,8 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                     children: [
                       for (final starter in const [
                         'What are the main ideas?',
-                        'Summarize pages 1-5',
+                        'Summarize this PDF',
+                        'Draw a diagram of this PDF',
                         'Explain this page',
                       ])
                         ActionChip(

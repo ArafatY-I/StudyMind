@@ -82,3 +82,42 @@ bool asksAboutVisual(String question) => RegExp(
       r'\b(diagram|figure|fig\.|chart|graph|image|picture|table|drawing)s?\b',
       caseSensitive: false,
     ).hasMatch(question);
+
+const _filler = {
+  'a', 'all', 'an', 'and', 'are', 'brief', 'briefly', 'can', 'complete',
+  'concepts', 'detail', 'detailed', 'details', 'document', 'draw', 'entire',
+  'everything', 'file', 'for', 'full', 'give', 'i', 'ideas', 'in', 'is', 'it',
+  'its', 'key', 'lecture', 'main', 'make', 'me', 'my', 'notes', 'of', 'pdf',
+  'please', 'points', 'provide', 'short', 'show', 'slides', 'the', 'this',
+  'topic', 'topics', 'what', 'whole', 'wise', 'write', 'you', 'book',
+};
+
+/// True when [keyword] is asked for and no particular subject is named.
+bool _aboutEverything(String question, RegExp keyword) {
+  final text = question.toLowerCase();
+  if (!keyword.hasMatch(text)) return false;
+  return text
+      .replaceAll(keyword, ' ')
+      .split(RegExp(r'[^\p{L}\p{M}\p{N}]+', unicode: true))
+      .every((word) => word.isEmpty || _filler.contains(word));
+}
+
+/// "Summarize this PDF", but not "summarize backpropagation".
+bool asksForWholeSummary(String question) => _aboutEverything(
+      question,
+      RegExp(
+        r'\b(summar(y|ies|ise|ize)|overview|outline|main (ideas|points|topics))\b',
+      ),
+    );
+
+/// "Draw a diagram of this document", with no particular subject.
+bool asksForWholeDiagram(String question) => _aboutEverything(
+      question,
+      RegExp(r'\b(diagram|flow ?chart|mind ?map|concept map)\b'),
+    );
+
+/// "Explain this figure": something on the page the student is reading.
+bool pointsAtCurrentPage(String question) => RegExp(
+      r'\bthis (page|diagram|figure|chart|graph|image|picture|table)\b',
+      caseSensitive: false,
+    ).hasMatch(question);

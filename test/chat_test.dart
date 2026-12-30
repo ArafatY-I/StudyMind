@@ -144,6 +144,32 @@ void main() {
     expect(result[2].quote, isNull);
   });
 
+  test('tells a whole-document request from a topic request', () {
+    expect(asksForWholeSummary('Summarize this PDF'), isTrue);
+    expect(asksForWholeSummary('What are the main ideas?'), isTrue);
+    expect(asksForWholeSummary('Summarize backpropagation'), isFalse);
+    expect(asksForWholeDiagram('Draw a diagram of this PDF'), isTrue);
+    expect(asksForWholeDiagram('Draw a diagram of TCP handshake'), isFalse);
+  });
+
+  test('keeps only well-formed diagram arrows', () {
+    const source = Chunk(id: 'p1c0', page: 1, text: 'A leads to B.');
+    final segment = checkAnswer([
+      {
+        'kind': 'document',
+        'text': 'flow',
+        'cites': ['p1c0'],
+        'diagram': [
+          {'from': 'A', 'to': 'B'},
+          {'from': '', 'to': 'B'},
+          'junk',
+        ],
+      },
+    ], [source]).single;
+    expect(segment.diagram, [(from: 'A', to: 'B', label: '')]);
+    expect(Segment.fromMap(segment.toMap()).diagram, segment.diagram);
+  });
+
   test('indexes once, waits out limits and finds the right page', () async {
     final ai = _Ai();
     final pdf = _Pdf();
