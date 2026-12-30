@@ -7,10 +7,19 @@ Your personal AI professor. **Current state: Phase 2** (authentication, PDF libr
 Needs Flutter 3.44 or newer.
 
 ```bash
-flutter create --org app.studymind --platforms=android .
+flutter create --org app.studymind --platforms=android,web .
 flutter pub get
 flutter run                  # demo mode, no cloud account
 ```
+
+## Web version
+
+`flutter run -d chrome` runs it locally. To publish it on GitHub Pages: in the repository,
+open **Settings → Pages** and set **Source** to **GitHub Actions**, then open
+**Actions → Deploy web → Run workflow**. The address is
+`https://<user>.github.io/<repository>/`.
+
+In the browser, PDFs are stored in that browser only. Clearing site data removes them.
 
 ## Without installing Flutter
 

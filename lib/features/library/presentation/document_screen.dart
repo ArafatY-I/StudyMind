@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -25,7 +27,15 @@ class DocumentScreen extends ConsumerWidget {
       body: document == null
           ? const Center(child: Text('This document is no longer available.'))
           : ListView(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: EdgeInsets.symmetric(
+                vertical: AppSpacing.lg,
+                horizontal: math.max(
+                  AppSpacing.lg,
+                  (MediaQuery.sizeOf(context).width -
+                          AppBreakpoints.maxContent) /
+                      2,
+                ),
+              ),
               children: [
                 Center(child: DocumentThumbnail(id: id, width: 140)),
                 const SizedBox(height: AppSpacing.lg),

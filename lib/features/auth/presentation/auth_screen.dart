@@ -126,7 +126,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   List<Widget> _demo(AuthRepository repository) => [
         const Text(
           'Firebase is not configured, so accounts are turned off. '
-          'PDFs you add stay on this phone only.',
+          'PDFs you add stay on this device only.',
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: AppSpacing.lg),

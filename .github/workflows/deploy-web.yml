@@ -1,0 +1,40 @@
+name: Deploy web
+
+# Run by hand from the Actions tab, after enabling Pages (Source: GitHub Actions).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter create --org app.studymind --platforms=web .
+      - run: flutter pub get
+      - name: Build
+        env:
+          FIREBASE_CONFIG: ${{ secrets.FIREBASE_WEB_CONFIG_JSON }}
+          BASE_HREF: /${{ github.event.repository.name }}/
+        run: |
+          if [ -n "$FIREBASE_CONFIG" ]; then
+            printf '%s' "$FIREBASE_CONFIG" > firebase.local.json
+            flutter build web --release --base-href "$BASE_HREF" --dart-define-from-file=firebase.local.json
+          else
+            flutter build web --release --base-href "$BASE_HREF"
+          fi
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/web
+      - id: pages
+        uses: actions/deploy-pages@v5

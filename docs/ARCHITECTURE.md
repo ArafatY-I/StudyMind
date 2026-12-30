@@ -10,8 +10,8 @@ chooses the implementations.
 
 `LibraryService` coordinates three interfaces: `MetadataStore` (device or Firestore),
 `DocumentFileStore` (app-private storage) and `PdfInspector` (page count and thumbnail).
-`/document/:id/read?page=N` opens a given page, ready for citations. Android only for now,
-because the file store uses `dart:io`.
+`/document/:id/read?page=N` opens a given page, ready for citations. Android keeps PDFs
+as files; the web build keeps them in IndexedDB through `hive_ce`.
 
 ## Planned pipeline (Phase 3 onwards, not built yet)
 

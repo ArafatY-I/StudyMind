@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:math';
 
 import 'library_ports.dart';
@@ -17,36 +16,30 @@ class LibraryService {
   final DocumentFileStore files;
   final PdfInspector inspector;
 
-  Future<StudyDocument> add({
-    required String sourcePath,
-    required String fileName,
-    String subject = '',
-  }) async {
-    final source = File(sourcePath);
-    final size = await source.length();
-    if (size > maxBytes) {
+  Future<StudyDocument> add(PickedPdf pdf, {String subject = ''}) async {
+    if (pdf.size > maxBytes) {
       throw const LibraryFailure('That PDF is over 100 MB.');
     }
-    if (!await _looksLikePdf(source)) {
+    if (!await _looksLikePdf(pdf)) {
       throw const LibraryFailure('That file is not a PDF.');
     }
 
     final now = DateTime.now();
-    final id = '${now.microsecondsSinceEpoch}-${Random().nextInt(1 << 32)}';
+    // 0x7fffffff is safe in browsers, where 1 << 32 evaluates to 0.
+    final id = '${now.microsecondsSinceEpoch}-${Random().nextInt(0x7fffffff)}';
     try {
-      await files.importPdf(id, sourcePath);
-      final int pages;
+      await files.importPdf(id, pdf);
+      final PdfInfo info;
       try {
-        pages = await inspector.inspect(
-          await files.pdfPath(id),
-          await files.thumbnailPath(id),
-        );
+        info = await inspector.inspect((await files.open(id))!);
       } catch (_) {
         throw const LibraryFailure(
           'Could not open that PDF. It may be damaged or password-protected.',
         );
       }
-      var title = fileName
+      final thumbnail = info.thumbnail;
+      if (thumbnail != null) await files.saveThumbnail(id, thumbnail);
+      var title = pdf.name
           .replaceFirst(RegExp(r'\.pdf$', caseSensitive: false), '')
           .trim();
       if (title.isEmpty) title = 'Untitled';
@@ -55,8 +48,8 @@ class LibraryService {
         id: id,
         title: title,
         subject: subject,
-        pageCount: pages,
-        sizeBytes: size,
+        pageCount: info.pages,
+        sizeBytes: pdf.size,
         createdAt: now,
       );
       await metadata.save(document);
@@ -78,10 +71,11 @@ class LibraryService {
     await files.remove(id);
   }
 
-  Future<bool> _looksLikePdf(File file) async {
+  Future<bool> _looksLikePdf(PickedPdf pdf) async {
     final head = <int>[];
-    await for (final chunk in file.openRead(0, 1024)) {
-      head.addAll(chunk);
+    await for (final chunk in pdf.read()) {
+      head.addAll(chunk.take(1024 - head.length));
+      if (head.length >= 1024) break;
     }
     return String.fromCharCodes(head).contains('%PDF-');
   }

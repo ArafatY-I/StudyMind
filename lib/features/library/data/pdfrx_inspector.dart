@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:pdfrx/pdfrx.dart';
@@ -7,35 +7,37 @@ import '../domain/library_ports.dart';
 
 class PdfrxInspector implements PdfInspector {
   @override
-  Future<int> inspect(String pdfPath, String thumbnailPath) async {
-    final document = await PdfDocument.openFile(pdfPath);
+  Future<PdfInfo> inspect(PdfSource source) async {
+    final document = await switch (source) {
+      PdfFromFile(:final path) => PdfDocument.openFile(path),
+      PdfFromBytes(:final bytes, :final name) =>
+        PdfDocument.openData(bytes, sourceName: name),
+    };
     try {
-      final count = document.pages.length;
+      Uint8List? thumbnail;
       try {
-        await _thumbnail(document.pages.first, thumbnailPath);
+        thumbnail = await _thumbnail(document.pages.first);
       } catch (_) {
         // A missing thumbnail is not a reason to reject the document.
       }
-      return count;
+      return (pages: document.pages.length, thumbnail: thumbnail);
     } finally {
       await document.dispose();
     }
   }
 
-  Future<void> _thumbnail(PdfPage page, String path) async {
+  Future<Uint8List?> _thumbnail(PdfPage page) async {
     const width = 240.0;
     final rendered = await page.render(
       fullWidth: width,
       fullHeight: width * page.height / page.width,
     );
-    if (rendered == null) return;
+    if (rendered == null) return null;
     try {
       final image = await rendered.createImage();
       try {
         final png = await image.toByteData(format: ui.ImageByteFormat.png);
-        if (png != null) {
-          await File(path).writeAsBytes(png.buffer.asUint8List());
-        }
+        return png?.buffer.asUint8List();
       } finally {
         image.dispose();
       }

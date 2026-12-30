@@ -1,12 +1,13 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/theme_controller.dart';
 import '../../auth/presentation/auth_providers.dart';
-import '../data/device_file_store.dart';
 import '../data/local_metadata_store.dart';
 import '../data/pdfrx_inspector.dart';
+import '../data/platform_file_store_io.dart'
+    if (dart.library.js_interop) '../data/platform_file_store_web.dart';
 import '../domain/library_ports.dart';
 import '../domain/library_service.dart';
 import '../domain/study_document.dart';
@@ -24,7 +25,7 @@ final _userIdProvider = Provider<String?>(
 
 final fileStoreProvider = Provider<DocumentFileStore?>((ref) {
   final userId = ref.watch(_userIdProvider);
-  return userId == null ? null : DeviceFileStore(userId);
+  return userId == null ? null : createFileStore(userId);
 });
 
 final libraryServiceProvider = Provider<LibraryService?>((ref) {
@@ -44,9 +45,7 @@ final documentsProvider = StreamProvider<List<StudyDocument>>((ref) {
 });
 
 /// Null when there is no thumbnail on this device.
-final thumbnailProvider = FutureProvider.family<File?, String>((ref, id) async {
-  final files = ref.watch(fileStoreProvider);
-  if (files == null) return null;
-  final file = File(await files.thumbnailPath(id));
-  return await file.exists() ? file : null;
+final thumbnailProvider =
+    FutureProvider.family<Uint8List?, String>((ref, id) async {
+  return ref.watch(fileStoreProvider)?.readThumbnail(id);
 });

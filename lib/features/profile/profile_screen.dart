@@ -18,7 +18,7 @@ class ProfileScreen extends ConsumerWidget {
     const gap = SizedBox(height: AppSpacing.md);
 
     final syncText = repository.isDemo
-        ? 'Demo mode: your library stays on this phone only.'
+        ? 'Demo mode: your library stays on this device only.'
         : sync.when(
             data: (_) => 'Profile saved to your account.',
             error: (_, _) => 'Could not save your profile to the cloud.',

@@ -34,15 +34,15 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         type: FileType.custom,
         allowedExtensions: ['pdf'],
       );
-      final path = picked?.path;
       if (picked == null) return;
-      if (path == null) {
-        throw const LibraryFailure('Could not read that file.');
-      }
       // Adding from within a subject files the document there.
       await service.add(
-        sourcePath: path,
-        fileName: picked.name,
+        PickedPdf(
+          name: picked.name,
+          size: await picked.length() ?? 0,
+          path: picked.path,
+          read: picked.readAsByteStream,
+        ),
         subject: _subject ?? '',
       );
     } on LibraryFailure catch (e) {

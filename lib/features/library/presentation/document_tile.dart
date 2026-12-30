@@ -23,7 +23,7 @@ class DocumentThumbnail extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final file = ref.watch(thumbnailProvider(id)).value;
+    final png = ref.watch(thumbnailProvider(id)).value;
     const fallback = DecoratedBox(
       decoration: BoxDecoration(gradient: AppColors.brandGradient),
       child: Icon(Icons.picture_as_pdf_rounded, color: Colors.white),
@@ -33,10 +33,10 @@ class DocumentThumbnail extends ConsumerWidget {
       child: SizedBox(
         width: width,
         height: width * 1.35,
-        child: file == null
+        child: png == null
             ? fallback
-            : Image.file(
-                file,
+            : Image.memory(
+                png,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => fallback,
               ),

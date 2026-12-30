@@ -1,4 +1,39 @@
+import 'dart:typed_data';
+
 import 'study_document.dart';
+
+/// A PDF the user chose. Browsers give no file path, only its contents.
+class PickedPdf {
+  const PickedPdf({
+    required this.name,
+    required this.size,
+    required this.read,
+    this.path,
+  });
+
+  final String name;
+  final int size;
+  final String? path;
+  final Stream<List<int>> Function() read;
+}
+
+/// A stored PDF, ready to open.
+sealed class PdfSource {
+  const PdfSource();
+}
+
+class PdfFromFile extends PdfSource {
+  const PdfFromFile(this.path);
+
+  final String path;
+}
+
+class PdfFromBytes extends PdfSource {
+  const PdfFromBytes(this.bytes, this.name);
+
+  final Uint8List bytes;
+  final String name;
+}
 
 /// Where document details are kept (on the device, or in Firestore).
 abstract interface class MetadataStore {
@@ -9,17 +44,20 @@ abstract interface class MetadataStore {
 
 /// Where the PDF files themselves are kept. Cloud storage can be added later.
 abstract interface class DocumentFileStore {
-  Future<String> pdfPath(String id);
-  Future<String> thumbnailPath(String id);
-  Future<void> importPdf(String id, String sourcePath);
-  Future<bool> hasPdf(String id);
+  Future<void> importPdf(String id, PickedPdf pdf);
+
+  /// Null if the PDF is not on this device.
+  Future<PdfSource?> open(String id);
+  Future<void> saveThumbnail(String id, Uint8List png);
+  Future<Uint8List?> readThumbnail(String id);
   Future<void> remove(String id);
 }
 
+typedef PdfInfo = ({int pages, Uint8List? thumbnail});
+
 abstract interface class PdfInspector {
-  /// Returns the page count and writes a thumbnail if it can.
-  /// Throws if the file cannot be opened.
-  Future<int> inspect(String pdfPath, String thumbnailPath);
+  /// Throws if the PDF cannot be opened.
+  Future<PdfInfo> inspect(PdfSource source);
 }
 
 /// An error whose message is safe to show to the user.

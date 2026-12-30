@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../domain/library_ports.dart';
 import '../domain/library_service.dart';
 import '../domain/study_document.dart';
 import 'library_providers.dart';
@@ -21,18 +22,15 @@ class ReaderScreen extends ConsumerStatefulWidget {
 }
 
 class _ReaderScreenState extends ConsumerState<ReaderScreen> {
-  late final Future<String?> _path = _findFile();
+  late final Future<PdfSource?> _source = _open();
   // Captured while the widget is alive so dispose() can still save.
   LibraryService? _service;
   StudyDocument? _document;
   Timer? _debounce;
   int? _current;
 
-  Future<String?> _findFile() async {
-    final files = ref.read(fileStoreProvider);
-    if (files == null || !await files.hasPdf(widget.id)) return null;
-    return files.pdfPath(widget.id);
-  }
+  Future<PdfSource?> _open() async =>
+      ref.read(fileStoreProvider)?.open(widget.id);
 
   void _onPage(int? page) {
     if (page == null || page == _current) return;
@@ -92,31 +90,38 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           ),
         ],
       ),
-      body: FutureBuilder<String?>(
-        future: _path,
+      body: FutureBuilder<PdfSource?>(
+        future: _source,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
           }
-          final path = snapshot.data;
-          if (path == null) {
-            return const Center(
-              child: Padding(
-                padding: EdgeInsets.all(24),
-                child: Text(
-                  'This PDF is not on this phone. Files do not sync between '
-                  'devices yet; add it again from the Library.',
-                  textAlign: TextAlign.center,
+          final page = (widget.page ?? document.lastPage)
+              .clamp(1, document.pageCount < 1 ? 1 : document.pageCount);
+          final params = PdfViewerParams(onPageChanged: _onPage);
+          return switch (snapshot.data) {
+            PdfFromFile(:final path) => PdfViewer.file(
+                path,
+                initialPageNumber: page,
+                params: params,
+              ),
+            PdfFromBytes(:final bytes, :final name) => PdfViewer.data(
+                bytes,
+                sourceName: name,
+                initialPageNumber: page,
+                params: params,
+              ),
+            null => const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Text(
+                    'This PDF is not stored here. Files do not sync between '
+                    'devices yet; add it again from the Library.',
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ),
-            );
-          }
-          return PdfViewer.file(
-            path,
-            initialPageNumber: (widget.page ?? document.lastPage)
-                .clamp(1, document.pageCount < 1 ? 1 : document.pageCount),
-            params: PdfViewerParams(onPageChanged: _onPage),
-          );
+          };
         },
       ),
     );
