@@ -133,8 +133,18 @@ async function gemini(env, model, method, body) {
     throw new HttpError(429, 'The free AI limit was reached. Try again soon.');
   }
   if (!response.ok) {
-    console.log(response.status, await response.text()); // Server log only.
-    throw new HttpError(502, `The AI provider returned ${response.status}.`);
+    const raw = await response.text();
+    let detail = raw;
+    try {
+      detail = JSON.parse(raw).error.message || raw;
+    } catch {}
+    // Google sometimes quotes the key back; never pass it on.
+    detail = String(detail)
+      .replaceAll(env.GEMINI_API_KEY, '[key]')
+      .replace(/(AIza|AQ\.)[\w.-]+/g, '[key]')
+      .slice(0, 300);
+    console.log(response.status, detail);
+    throw new HttpError(502, `The AI provider returned ${response.status}: ${detail}`);
   }
   return response.json();
 }

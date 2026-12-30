@@ -96,3 +96,27 @@ test('reports bad input, rate limits and unreadable answers', async () => {
   globalThis.fetch = async () => new Response(JSON.stringify({ candidates: [] }));
   assert.equal((await call('/v1/chat', { body: { question: 'q' } })).status, 502);
 });
+
+test('passes on the provider reason without the key', async () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = async () =>
+    new Response(
+      JSON.stringify({ error: { message: "Consumer 'api_key:AIzaSecret_1' and test-key suspended." } }),
+      { status: 403 },
+    );
+  try {
+    const response = await worker.fetch(
+      new Request('https://x/v1/embed', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer open-sesame' },
+        body: JSON.stringify({ texts: ['a'] }),
+      }),
+      { GEMINI_API_KEY: 'test-key', ACCESS_CODE: 'open-sesame' },
+    );
+    const { error } = await response.json();
+    assert.match(error, /403: Consumer .*suspended/);
+    assert.doesNotMatch(error, /AIzaSecret_1|test-key/);
+  } finally {
+    globalThis.fetch = real;
+  }
+});
