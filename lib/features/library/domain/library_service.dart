@@ -64,6 +64,39 @@ class LibraryService {
     }
   }
 
+  /// Gives this device the file of a document that was added elsewhere, so its
+  /// notes and cards stay with it.
+  Future<void> attach(StudyDocument document, PickedPdf pdf) async {
+    if (pdf.size > maxBytes) {
+      throw const LibraryFailure('That PDF is over 100 MB.');
+    }
+    if (!await _looksLikePdf(pdf)) {
+      throw const LibraryFailure('That file is not a PDF.');
+    }
+    try {
+      await files.importPdf(document.id, pdf);
+      final info = await inspector.inspect((await files.open(document.id))!);
+      if (info.pages != document.pageCount) {
+        throw LibraryFailure(
+          'That is a different PDF: it has ${info.pages} pages, not '
+          '${document.pageCount}.',
+        );
+      }
+      final thumbnail = info.thumbnail;
+      if (thumbnail != null) {
+        await files.saveThumbnail(document.id, thumbnail);
+      }
+    } on LibraryFailure {
+      await files.remove(document.id);
+      rethrow;
+    } catch (_) {
+      await files.remove(document.id);
+      throw const LibraryFailure(
+        'Could not open that PDF. It may be damaged or password-protected.',
+      );
+    }
+  }
+
   Future<void> update(StudyDocument document) => metadata.save(document);
 
   Future<void> recordPage(StudyDocument document, int page) => metadata.save(

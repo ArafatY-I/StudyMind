@@ -33,7 +33,7 @@ abstract interface class AuthRepository {
     required String password,
   });
 
-  /// Sign in with a Google (Gmail) account. Web only for now.
+  /// Sign in with a Google (Gmail) account.
   Future<void> signInWithGoogle();
 
   Future<void> sendPasswordReset(String email);

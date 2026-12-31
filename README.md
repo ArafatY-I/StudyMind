@@ -41,6 +41,8 @@ an APK; download it from the run's **Artifacts** section and install it on your 
 4. Firestore Database → create it, then paste `firestore.rules` into the Rules tab and publish.
    If the project already holds another app's data, merge the rules instead of replacing them.
 5. Project settings → add an **Android app** with package name `app.studymind.studymind`.
+   For Google sign-in on Android, enable **Google** under Sign-in method and add the SHA-1
+   and SHA-256 fingerprints of your signing key to that app.
 6. Copy `firebase.example.json` to `firebase.local.json` and fill it in:
 
 | Key | Where to find it (Project settings) |
@@ -54,5 +56,9 @@ an APK; download it from the run's **Artifacts** section and install it on your 
 7. `flutter run --dart-define-from-file=firebase.local.json`
 
 For CI builds, save the file's contents as a repository secret named `FIREBASE_CONFIG_JSON`.
+To sign every APK with the same key, save the keystore as base64 in a secret named
+`ANDROID_KEYSTORE_BASE64` (alias `androiddebugkey`, passwords `android`). Never commit it.
+
+Feedback sent from the Profile page appears in Firestore under `feedback`.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and costs.

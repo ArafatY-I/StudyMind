@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -208,23 +207,21 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               loading: _busy,
               onPressed: _submit,
             ),
-            if (kIsWeb) ...[
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  icon: const Icon(Icons.account_circle_outlined),
-                  label: const Text('Continue with Google'),
-                  onPressed: _busy
-                      ? null
-                      : () => _run(
-                            ref
-                                .read(authRepositoryProvider)
-                                .signInWithGoogle,
-                          ),
-                ),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.account_circle_outlined),
+                label: const Text('Continue with Google'),
+                onPressed: _busy
+                    ? null
+                    : () => _run(
+                          ref
+                              .read(authRepositoryProvider)
+                              .signInWithGoogle,
+                        ),
               ),
-              gap,
-            ],
+            ),
+            gap,
             TextButton(
               onPressed: _busy
                   ? null

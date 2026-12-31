@@ -16,6 +16,8 @@ import 'features/auth/data/demo_auth_repository.dart';
 import 'features/auth/data/firebase_auth_repository.dart';
 import 'features/auth/data/firestore_profile_repository.dart';
 import 'features/auth/presentation/auth_providers.dart';
+import 'features/feedback/data/firestore_feedback_sender.dart';
+import 'features/feedback/presentation/feedback_card.dart';
 import 'features/library/data/firestore_metadata_store.dart';
 import 'features/library/presentation/library_providers.dart';
 import 'features/study/data/firestore_study_cloud.dart';
@@ -46,6 +48,8 @@ Future<void> main() async {
             ),
             metadataStoreFactoryProvider
                 .overrideWithValue(FirestoreMetadataStore.new),
+            feedbackSenderProvider
+                .overrideWithValue(FirestoreFeedbackSender()),
             studyCloudFactoryProvider
                 .overrideWithValue(FirestoreStudyCloud.new),
           ] else

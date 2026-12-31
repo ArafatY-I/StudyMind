@@ -1,4 +1,5 @@
-"""Adds what voice and the AI server need to the generated Android manifest."""
+"""Prepares the generated Android project: permissions, name and icon."""
+import shutil
 from pathlib import Path
 
 path = Path('android/app/src/main/AndroidManifest.xml')
@@ -21,3 +22,7 @@ if 'RECORD_AUDIO' not in text:
     else:
         text = text.replace('</manifest>', f'    <queries>\n{queries}    </queries>\n</manifest>')
     path.write_text(text)
+
+text = path.read_text()
+path.write_text(text.replace('android:label="studymind"', 'android:label="StudyMind"'))
+shutil.copytree('tool/android_res', 'android/app/src/main/res', dirs_exist_ok=True)

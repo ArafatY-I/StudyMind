@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/gradient_button.dart';
+import 'attach_file.dart';
 import 'document_tile.dart';
 import 'library_providers.dart';
 
@@ -49,6 +50,7 @@ class DocumentScreen extends ConsumerWidget {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: AppSpacing.lg),
+                AttachFileCard(document: document),
                 GradientButton(
                   label: document.lastOpenedAt == null
                       ? 'Start reading'

@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 
 import '../domain/auth_repository.dart';
 
@@ -48,7 +49,9 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> signInWithGoogle() =>
-      _guard(() => _auth.signInWithPopup(GoogleAuthProvider()));
+      _guard(() => kIsWeb
+          ? _auth.signInWithPopup(GoogleAuthProvider())
+          : _auth.signInWithProvider(GoogleAuthProvider()));
 
   @override
   Future<void> sendPasswordReset(String email) =>
@@ -78,6 +81,7 @@ class FirebaseAuthRepository implements AuthRepository {
         'operation-not-allowed' =>
           'That sign-in method is not enabled in this Firebase project.',
         'popup-closed-by-user' ||
+        'web-context-canceled' ||
         'cancelled-popup-request' =>
           'Google sign-in was cancelled.',
         'popup-blocked' =>

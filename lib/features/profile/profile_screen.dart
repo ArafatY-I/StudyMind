@@ -6,7 +6,9 @@ import '../../core/theme/theme_controller.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../auth/presentation/auth_providers.dart';
+import '../feedback/presentation/feedback_card.dart';
 import '../study/presentation/study_providers.dart';
+import 'developer_card.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -87,6 +89,8 @@ class ProfileScreen extends ConsumerWidget {
           ),
         ),
         gap,
+        const FeedbackCard(),
+        gap,
         OutlinedButton.icon(
           icon: const Icon(Icons.logout),
           label: const Text('Sign out'),
@@ -101,14 +105,8 @@ class ProfileScreen extends ConsumerWidget {
             }
           },
         ),
-        const SizedBox(height: AppSpacing.lg),
-        Text(
-          'Developed by Yasin Arafat',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-        ),
+        gap,
+        const DeveloperCard(),
       ],
     );
   }

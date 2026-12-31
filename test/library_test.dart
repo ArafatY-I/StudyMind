@@ -101,6 +101,26 @@ void main() {
     expect(await metadata.watch().first, isEmpty);
   });
 
+  test('attaches the file to a document added on another device', () async {
+    StudyDocument doc(int pages) => StudyDocument(
+          id: 'remote',
+          title: 'Remote',
+          subject: '',
+          pageCount: pages,
+          sizeBytes: 8,
+          createdAt: DateTime(2026),
+        );
+    await service.attach(doc(12), source('%PDF-1.7'));
+    expect(files.pdfs.keys, ['remote']);
+
+    files.pdfs.clear();
+    await expectLater(
+      service.attach(doc(30), source('%PDF-1.7')),
+      throwsA(isA<LibraryFailure>()),
+    );
+    expect(files.pdfs, isEmpty);
+  });
+
   test('searches title and subject, newest first', () {
     StudyDocument doc(String id, String title, String subject, int day) =>
         StudyDocument(
