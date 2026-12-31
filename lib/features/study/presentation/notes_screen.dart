@@ -131,8 +131,12 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                   trailing: IconButton(
                     tooltip: 'Delete note',
                     icon: const Icon(Icons.delete_outline),
-                    onPressed: () =>
-                        ref.read(studyProvider.notifier).deleteNote(note.id),
+                    onPressed: () async {
+                      final study = ref.read(studyProvider.notifier);
+                      if (await confirmDelete(context, 'Delete this note?')) {
+                        await study.deleteNote(note.id);
+                      }
+                    },
                   ),
                 ),
               ),

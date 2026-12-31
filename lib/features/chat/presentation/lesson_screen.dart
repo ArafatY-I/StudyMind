@@ -236,7 +236,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                     const Padding(
                       padding: EdgeInsets.all(AppSpacing.sm),
                       child: Text(
-                        'Add your AI server under Profile to start asking.',
+                        'The professor is not available.',
                       ),
                     ),
                   TextField(

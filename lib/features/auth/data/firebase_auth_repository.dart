@@ -47,6 +47,10 @@ class FirebaseAuthRepository implements AuthRepository {
       });
 
   @override
+  Future<void> signInWithGoogle() =>
+      _guard(() => _auth.signInWithPopup(GoogleAuthProvider()));
+
+  @override
   Future<void> sendPasswordReset(String email) =>
       _guard(() => _auth.sendPasswordResetEmail(email: email));
 
@@ -72,7 +76,16 @@ class FirebaseAuthRepository implements AuthRepository {
         'network-request-failed' => 'No connection. Check your internet.',
         'too-many-requests' => 'Too many attempts. Try again later.',
         'operation-not-allowed' =>
-          'Email sign-in is not enabled in this Firebase project.',
+          'That sign-in method is not enabled in this Firebase project.',
+        'popup-closed-by-user' ||
+        'cancelled-popup-request' =>
+          'Google sign-in was cancelled.',
+        'popup-blocked' =>
+          'Allow pop-ups for this site, then try Google sign-in again.',
+        'unauthorized-domain' =>
+          'This web address is not authorized in Firebase yet.',
+        'account-exists-with-different-credential' =>
+          'That email already has a password account. Sign in with it.',
         _ => 'Sign-in failed ($code).',
       };
 }

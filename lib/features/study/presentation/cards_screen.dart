@@ -180,9 +180,15 @@ class _CardsScreenState extends ConsumerState<CardsScreen> {
                       child: const Text('Review all'),
                     ),
                     TextButton(
-                      onPressed: () => ref
-                          .read(studyProvider.notifier)
-                          .deleteCards(widget.id),
+                      onPressed: () async {
+                        final study = ref.read(studyProvider.notifier);
+                        if (await confirmDelete(
+                          context,
+                          'Delete all cards for this document?',
+                        )) {
+                          await study.deleteCards(widget.id);
+                        }
+                      },
                       child: const Text('Delete these cards'),
                     ),
                     const SizedBox(height: AppSpacing.lg),

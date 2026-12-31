@@ -251,7 +251,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> {
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     Text(
-                      ready ? label : 'Add your AI server under Profile.',
+                      ready ? label : 'The professor is not available.',
                       style: const TextStyle(color: AppColors.lavender),
                     ),
                     if (_phase == _Phase.speaking)

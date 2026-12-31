@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
@@ -17,6 +18,8 @@ import 'features/auth/data/firestore_profile_repository.dart';
 import 'features/auth/presentation/auth_providers.dart';
 import 'features/library/data/firestore_metadata_store.dart';
 import 'features/library/presentation/library_providers.dart';
+import 'features/study/data/firestore_study_cloud.dart';
+import 'features/study/presentation/study_providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,6 +29,9 @@ Future<void> main() async {
     final prefs = await SharedPreferences.getInstance();
     if (FirebaseConfig.isConfigured) {
       await Firebase.initializeApp(options: FirebaseConfig.options);
+      // Keeps unsynced changes through a reload, also in the browser.
+      FirebaseFirestore.instance.settings =
+          const Settings(persistenceEnabled: true);
     }
     runApp(
       ProviderScope(
@@ -40,6 +46,8 @@ Future<void> main() async {
             ),
             metadataStoreFactoryProvider
                 .overrideWithValue(FirestoreMetadataStore.new),
+            studyCloudFactoryProvider
+                .overrideWithValue(FirestoreStudyCloud.new),
           ] else
             authRepositoryProvider.overrideWithValue(DemoAuthRepository()),
         ],

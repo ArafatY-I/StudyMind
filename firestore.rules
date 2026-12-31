@@ -26,6 +26,38 @@ service cloud.firestore {
         && request.resource.data.subject.size() <= 60
         && request.resource.data.pageCount is int;
     }
-    // Later phases add explicit rules for notes, quizzes and flashcards.
+    // Study data: owner only, known fields, bounded text.
+    match /users/{uid}/notes/{id} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['id', 'documentId', 'title',
+             'text', 'createdAt'])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 300
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 200000;
+    }
+    match /users/{uid}/cards/{id} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['id', 'documentId', 'front',
+             'back', 'page', 'box', 'due', 'difficult'])
+        && request.resource.data.front is string
+        && request.resource.data.front.size() <= 4000
+        && request.resource.data.back is string
+        && request.resource.data.back.size() <= 4000;
+    }
+    match /users/{uid}/results/{id} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['documentId', 'score',
+             'total', 'at']);
+    }
+    match /users/{uid}/sessions/{id} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['documentId', 'start',
+             'seconds']);
+    }
   }
 }

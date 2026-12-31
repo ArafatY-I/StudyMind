@@ -41,6 +41,11 @@ class DemoAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> signInWithGoogle() async {
+    throw const AuthFailure('Google sign-in needs Firebase to be configured.');
+  }
+
+  @override
   Future<void> sendPasswordReset(String email) async {
     throw const AuthFailure('Password reset needs Firebase to be configured.');
   }

@@ -8,7 +8,10 @@ class FirestoreProfileRepository implements ProfileRepository {
     final doc = FirebaseFirestore.instance.collection('users').doc(user.id);
     final snapshot = await doc.get();
     await doc.set({
-      'displayName': user.displayName,
+      // The security rules allow at most 80 characters.
+      'displayName': user.displayName.length > 80
+          ? user.displayName.substring(0, 80)
+          : user.displayName,
       'email': user.email,
       'updatedAt': FieldValue.serverTimestamp(),
       if (!snapshot.exists) 'createdAt': FieldValue.serverTimestamp(),

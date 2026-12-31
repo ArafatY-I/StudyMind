@@ -6,7 +6,7 @@ import '../../core/theme/theme_controller.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/page_scaffold.dart';
 import '../auth/presentation/auth_providers.dart';
-import '../chat/presentation/ai_settings_card.dart';
+import '../study/presentation/study_providers.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -21,7 +21,11 @@ class ProfileScreen extends ConsumerWidget {
     final syncText = repository.isDemo
         ? 'Demo mode: your library stays on this device only.'
         : sync.when(
-            data: (_) => 'Profile saved to your account.',
+            data: (_) => ref.watch(syncProblemProvider)
+                ? 'Some study data could not be synced. It is still on this '
+                    'device.'
+                : 'Signed in. Notes, cards and progress sync to your account; '
+                    'PDFs stay on this device.',
             error: (_, _) => 'Could not save your profile to the cloud.',
             loading: () => 'Saving profile…',
           );
@@ -75,7 +79,13 @@ class ProfileScreen extends ConsumerWidget {
           ),
         ),
         gap,
-        const AiSettingsCard(),
+        const AppCard(
+          child: Text(
+            'Privacy: when you use the AI, passages and page images from your '
+            'PDF are sent to an online AI service. Do not use private or '
+            'confidential files.',
+          ),
+        ),
         gap,
         OutlinedButton.icon(
           icon: const Icon(Icons.logout),
