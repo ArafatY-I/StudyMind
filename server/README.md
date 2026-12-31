@@ -11,8 +11,9 @@ A single-file Cloudflare Worker (free plan). Tests: `node --test` in this folder
 4. Under **Bindings**, add a **Workers AI** binding named `AI`.
    Then in **Settings → Variables and Secrets**, add this as a **Secret**:
    - `ACCESS_CODE`: a long random password you invent (20+ characters).
-5. In StudyMind: **Profile → AI server**. Enter the `https://….workers.dev` address and
-   the access code, then **Save and test**.
+5. Put your `https://….workers.dev` address in `aiServerUrlProvider`
+   (`lib/features/chat/presentation/chat_providers.dart`). The app has no field for an
+   access code, so to use it from the app, turn on open access or Firebase sign-in below.
 
 Never commit the access code or put it in the app's build.
 
@@ -22,7 +23,7 @@ Add a variable `OPEN_ACCESS` with the value `true` to accept requests without a 
 Anyone with the address can then use your AI allowance. Delete the variable to close
 it again. Do not do this on a paid Cloudflare plan: there would be no spending limit.
 
-## Later, with Firebase
+## With Firebase sign-in
 
 Add `FIREBASE_PROJECT_ID`. Signed-in users are then accepted without an access code.
 Remove `ACCESS_CODE` once you no longer need it. Note that this lets anyone who can

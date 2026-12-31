@@ -1,14 +1,31 @@
 # StudyMind
 
-Your personal AI professor: a PDF library, questions answered with page references,
-voice conversation, notes, quizzes, flashcards and a study dashboard.
+My study app: a personal AI professor for your own PDFs.
 
-PDF files and study data stay on the device; passages of the PDF are sent to the AI.
-The app points at a shared AI server by default; see [server/README.md](server/README.md)
-to run your own. Voice uses the browser's or phone's speech engine (on the web, use
-Chrome or Edge).
+**Try it on the web:** https://arafaty-i.github.io/studymind/  
+**Android:** get the APK from [Releases](https://github.com/ArafatY-I/studymind/releases).
 
-## Run it
+## What you can do
+
+- Keep your PDFs in a library and pick up where you stopped reading
+- Ask questions and get answers with page references
+- Talk to the professor by voice (English)
+- Make notes, quizzes and flashcards from the pages you choose
+- Track your study time and scores
+
+I built it with Flutter, Firebase (sign-in and sync) and a small Cloudflare Worker for the AI.
+
+## Good to know
+
+- Your PDF files stay on your device. Passages and page images from them are sent to an
+  online AI service, so don't use private files.
+- Scanned PDFs have no text, so most questions about them won't work.
+- The AI runs on a free daily allowance. If it runs out, try again later.
+- AI answers can be wrong. Check the page it points to.
+
+Voice uses your browser's or phone's speech engine (on the web, use Chrome or Edge).
+
+## Run it yourself
 
 Needs Flutter 3.44 or newer.
 

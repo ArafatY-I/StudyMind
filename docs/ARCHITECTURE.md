@@ -6,14 +6,14 @@
 (Firebase and other implementations). Screens never call a vendor SDK directly; `main.dart`
 chooses the implementations.
 
-## Library (built)
+## Library
 
 `LibraryService` coordinates three interfaces: `MetadataStore` (device or Firestore),
 `DocumentFileStore` (app-private storage) and `PdfInspector` (page count and thumbnail).
 `/document/:id/read?page=N` opens a given page, ready for citations. Android keeps PDFs
 as files; the web build keeps them in IndexedDB through `hive_ce`.
 
-## Questions about a document (built)
+## Questions about a document
 
 1. Text is extracted page by page and split into passages that never cross a page.
 2. Passages are embedded through the Worker in `server/`; the index stays on the device.
@@ -35,7 +35,7 @@ once per document and can be slow for large books, and the free tier has rate li
 | Gemini API (alternative) | Free tier, not offered to every project | AI Studio key | Rate limits; inputs may be used by Google |
 | Cloudflare Workers | Free plan | Cloudflare account | 100,000 requests/day, 10 ms CPU each |
 | Speech-to-text, text-to-speech | Free (device) | Microphone permission | Voice quality varies by phone |
-| Cloud Storage | Needs Blaze | Billing account | Not used yet |
+| Cloud Storage | Needs Blaze | Billing account | Not used |
 
 Figures were checked on 28 December 2026. Recheck before relying on them.
 
