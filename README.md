@@ -2,8 +2,8 @@
 
 My study app: a personal AI professor for your own PDFs.
 
-**Web:** https://arafaty-i.github.io/studymind/  
-**Android:** download the APK from [Releases](https://github.com/ArafatY-I/studymind/releases)
+**Web:** https://arafaty-i.github.io/StudyMind/  
+**Android:** download the APK from [Releases](https://github.com/ArafatY-I/StudyMind/releases)
 
 ## Features
 
